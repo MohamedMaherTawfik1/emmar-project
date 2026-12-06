@@ -1,0 +1,12 @@
+{
+  // the code moved out of the legacy file (src/core), still loosely typed: checked, but without strict null checks and
+  // with `any` DOM queries (src/core/core-env.d.ts). Each module gets real types as it is worked on.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true, "emitDeclarationOnly": true, "noEmit": false, "declaration": true, "outDir": "node_modules/.tmp/types/core",
+    "strict": false, "noImplicitAny": false, "noUnusedLocals": false, "noUnusedParameters": false, "types": []
+  },
+  "include": ["src/core"],
+  "exclude": ["src/core/state.ts"],
+  "references": [{ "path": "./tsconfig.data.json" }]
+}

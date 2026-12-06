@@ -1,0 +1,1 @@
+export interface Principal { id:string; name:string; email:string; sessionId:string; roleId:string; departmentId:string|null; globalScope:boolean; hotelIds:string[]; permissions:string[]; mustChange:boolean; }

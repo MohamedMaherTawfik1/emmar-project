@@ -1,0 +1,5 @@
+/* Wrappers React adds must not change the legacy layout */
+#root,
+[data-react-view] {
+  display: contents;
+}

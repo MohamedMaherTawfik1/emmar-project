@@ -1,0 +1,3 @@
+import { IsArray, ArrayMaxSize, ArrayUnique, IsBoolean, IsEmail, IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+export class CreateUserDto { @ApiProperty() @IsEmail() @MaxLength(255) email!:string; @ApiProperty() @IsString() @Length(1,160) name!:string; @ApiProperty() @IsString() @Length(12,128) password!:string; @ApiProperty() @IsString() @Length(1,64) roleId!:string; @ApiPropertyOptional() @IsOptional() @IsString() @Length(1,64) departmentId?:string; @ApiProperty({type:[String]}) @IsArray() @ArrayUnique() @ArrayMaxSize(100) @IsString({each:true}) @Length(1,64,{each:true}) hotelIds!:string[]; @ApiPropertyOptional() @IsOptional() @IsBoolean() globalScope?:boolean; }

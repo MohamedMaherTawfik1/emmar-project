@@ -1,0 +1,3 @@
+import { IsArray, ArrayMaxSize, ArrayUnique, IsBoolean, IsOptional, IsString, Length } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+export class PatchUserDto { @ApiPropertyOptional() @IsOptional() @IsString() @Length(1,160) name?:string; @ApiPropertyOptional() @IsOptional() @IsBoolean() active?:boolean; @ApiPropertyOptional() @IsOptional() @IsString() @Length(1,64) roleId?:string; @ApiPropertyOptional({nullable:true}) @IsOptional() @IsString() @Length(1,64) departmentId?:string|null; @ApiPropertyOptional({type:[String]}) @IsOptional() @IsArray() @ArrayUnique() @ArrayMaxSize(100) @IsString({each:true}) @Length(1,64,{each:true}) hotelIds?:string[]; @ApiPropertyOptional() @IsOptional() @IsBoolean() globalScope?:boolean; }

@@ -1,0 +1,6 @@
+{
+  // the data layer (src/data) and the legacy file's variables (src/core/state.ts): strict, like the app
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "composite": true, "emitDeclarationOnly": true, "noEmit": false, "declaration": true, "outDir": "node_modules/.tmp/types/data", "types": [] },
+  "include": ["src/data", "src/core/state.ts"]
+}

@@ -1,0 +1,89 @@
+﻿module,function,screen,roles,source_file,endpoint,entity,scope_status,sprint,client_ref
+M00,تسجيل الدخول بالبريد وكلمة المرور,الدخول,الكل,src/core/accounts.ts signInPw; src/core/signin.ts,/auth/login [جديد],"users, sessions",REQUIRED,S01,ص5
+M00,تغيير كلمة المرور الإلزامي,الحساب,الكل,"src/core/accounts.ts (pwOpen, mustChange)",/auth/password [جديد],"users, members",REQUIRED,S01,
+M00,الدخول برمز OTP جوال/بريد,الدخول,الكل,src/core/signin.ts,/otp/* [قديم],—,NEEDS CONFIRMATION,—,OQ-14
+M00,استعادة كلمة المرور بالبريد,الدخول,الكل,src/core/signin.ts sendPasswordResetEmail,/auth/password/reset-request [جديد],—,NEEDS CONFIRMATION,S01,OQ-26
+M00,إدارة المستخدمين,الحساب والإعدادات,admin,src/core/messaging.ts createUser/adminCall; main.ts mem-*,/admin/* ; /db members,"members, users, member_hotels",REQUIRED,S01,ص5
+M00,الأدوار والصلاحيات وإخفاء الصفحات,الحساب والإعدادات,admin,"src/core/accounts.ts PERMS/ROLE_DEF; main.ts perm-*, page-hide",/db settings/roles,settings,REQUIRED,S01,ص5
+M00,إدارة الفنادق,الحساب والإعدادات,admin,main.ts hotel-*,/db hotels,hotels,REQUIRED,S01,ص6
+M00,الأقسام وأنواع الطلبات وSLA والأهداف,الحساب والإعدادات,"admin, quality",main.ts ls-*; messaging.ts REQ_TYPES; training.ts DEPTS,/db settings/lists,settings,REQUIRED,S01,
+M00,إدارة الغرف,—,—,غير موجود (رقم الغرفة نص حر),—,—,NEEDS CONFIRMATION,—,OQ-09
+M00,عزل بيانات الفنادق والأقسام,الكل,الكل,src/core/session.ts scoped/readable; dept.ts myDept,/db (policy),member_hotels,REQUIRED,S01,
+M00,الصور والفيديو والملفات,الجولات، الإجراءات، ملاحظات قسمي,"rounds, capa, reply",src/core/session.ts save/fileRawPut/fileGet; rounds.ts vidStore,"/health, /file/raw, /file/get, /file/del",photos,REQUIRED,S01,
+M00,سجل العمليات,الحساب ← السجل,admin,src/core/accounts.ts logAct/loadLogs,/db logs (server-side),audit_log,REQUIRED,S01,
+M00,النسخ الاحتياطي والاستعادة,—,—,main.ts backup (قديم),— (خادم),—,REQUIRED,S01/S05,ص6
+M00,ربط الفرونت بالخادم (Adapter),—,—,src/core/session.ts initStore/guestDB; src/data/backend.ts; src/data/d1.ts,/db,—,DEPENDENCY,S01,
+M00,التفويض المؤقت,الحساب,—,src/core/session.ts delegIn/delegOut,/deleg/*,—,DEFERRED,—,
+M00,صفحة يومي ومهامها,يومي,day,src/views/TodayView.tsx; tasks/priorities/dayclose/mytasks,/db,"tasks, priorities, dayclose, mytasks",NEEDS CONFIRMATION,S01,OQ-18
+M01,تسجيل شكوى يدوياً,الشكاوى,"fodesk, reception, guestrel, afom, quality, manager",src/core/guests.ts complaintForm; ComplaintModals.tsx,/db write complaints,complaints,REQUIRED,S02,ص2
+M01,بلاغ النزيل عبر QR,صفحة النزيل ?g=c,عام,src/core/reviews.ts paintGuest,"/db write (anonymous, restricted)",complaints,REQUIRED,S02,ص2
+M01,طباعة رموز QR للبلاغ,صوت النزيل,"guest (quality, manager)",src/core/reviews.ts guestUrl/paintQrs; qr-print,—,hotels,REQUIRED,S02,ص2
+M01,التصنيف والقسم وSLA تلقائياً,نافذة الشكوى,—,messaging.ts REQ_TYPES; reviews.ts CAT_DEPT,—,settings/lists,REQUIRED,S02,ص2
+M01,SLA لبلاغ QR (60 ثابتة),—,—,reviews.ts paintGuest,—,complaints,NEEDS CONFIRMATION,S02,OQ-06
+M01,المعالجة وتسجيل الإجراء,الشكاوى,complaints,guests.ts complaintForm (action),/db,complaints,REQUIRED,S02,ص2
+M01,اطلاع القسم على شكاوى قسمه,ملاحظات قسمي,"maintlead, hklead",dept.ts myDeptComplaints,/db list,complaints,REQUIRED,S02,ص2
+M01,متابعة SLA,الشكاوى، يومي,الكل,domain.ts cState/overdueC,— (حساب) + Job,complaints,REQUIRED,S02,ص2
+M01,التصعيد اليدوي,الشكاوى,complaints,guests.ts escalateComplaint (esc-c),/db,complaints,REQUIRED,S02,
+M01,التصعيد الآلي بمستويين,—,afom ثم quality,غير موجود (قديم: cron بريد واحد),Job [جديد],complaints,NEEDS CONFIRMATION,S02,ص2; OQ-01; OQ-02; OQ-03
+M01,الإغلاق,الشكاوى,fodesk (حسب العميل),guests.ts closeComplaint (close-c),/db,complaints,REQUIRED,S02,ص2; OQ-05
+M01,شكاوى الاستقبال وإرسالها للجودة,الشكاوى,"fodesk, afom",session.ts foSees/foOut/foSend/foCard,/db,complaints,REQUIRED,S02,
+M01,تأكيد النزيل وإعادة الفتح,صفحة النزيل,عام,reviews.ts gMineFetch/gMinePaint,/guest/c,complaints,REQUIRED,S02,ص2
+M01,بطاقة النزيل قال لم يُحل,الشكاوى، يومي,"quality, afom, complaints",session.ts guestNoCard,/db list,complaints,REQUIRED,S02,ص2
+M01,التحقق العشوائي اليومي,—,quality,غير موجود,—,—,NEEDS CONFIRMATION,S02,ص2; OQ-04
+M01,استيراد شكاوى ملف الاستقبال Excel,الشكاوى,complaints,complaints.ts CI_* ; aiFiles.ts ci*,/db,complaints,NEEDS CONFIRMATION,S02,OQ-19
+M01,قراءة ملف الشكاوى PDF/صورة بالذكاء الاصطناعي,الشكاوى,—,aiFiles.ts,—,—,DEFERRED,—,
+M01,فتح تحليل سبب جذري تلقائي بعد الشكوى,—,—,guests.ts rcaAutoForRoom,—,rca,DEFERRED,—,
+M02,تقرير فحص الغرف 67 بنداً,الجولات الميدانية,"inspector, reception, quality, manager",accounts.ts BUILTIN_FORMS f-room-check; rounds.ts,"/db audits, auditItems","checklists, audits, audit_items",REQUIRED,S03,ص2
+M02,فحص الغرفة التفصيلي 144 بنداً,الجولات الميدانية,"inspector, reception, quality, manager",accounts.ts BUILTIN_FORMS f-room-detailed,/db,"checklists, audits, audit_items",REQUIRED,S03,ص2
+M02,اختيار الفندق والقائمة والغرفة,الجولات الميدانية,rounds,rounds.ts startAudit; main.ts pick-*,/db,audits,REQUIRED,S03,ص2
+M02,تسجيل النتائج والملاحظات,RoundRun,rounds,rounds.ts answer/saveFields/setItemDept/setItemDue,/db,audit_items,REQUIRED,S03,ص2
+M02,الصور والفيديو للبنود,RoundRun,rounds,session.ts; rounds.ts vidStore,/file/*,photos,REQUIRED,S03,ص2
+M02,احتساب النتيجة,RoundRun، التقرير,—,rounds.ts calc/finishAudit/gradeLbl,—,audits,REQUIRED,S03,
+M02,إنشاء إجراء تصحيحي تلقائي,RoundRun,rounds,rounds.ts answer,/db,capa,REQUIRED,S03,ص2
+M02,مراجعة مدير الجودة لتقرير الجولة,الجولات,"quality, admin",accounts.ts toReview; main.ts aud-reviewed,/db,audits,REQUIRED,S03,ص2; OQ-08
+M02,تقرير الجولة PDF/Word/طباعة/إنجليزي,الجولات,rounds,rounds.ts auditPapers/auditExport/toEnglish,—,audits,REQUIRED,S03,
+M02,روابط فيديو تقرير الجولة,—,—,nav.ts avLinkFor,/av/*,—,NEEDS CONFIRMATION,S03,OQ-10
+M02,جولات الملاحظات,جولات الملاحظات,"quality, manager (capa)",reviews.ts walkNewForm; rounds.ts walkForm/walkSave,"/db walks, capa","walks, capa",REQUIRED,S03,ص2
+M02,تقرير جولة الملاحظات PDF/PPT,جولات الملاحظات,capa,rounds.ts walkPdf/walkPptx,—,walks,REQUIRED,S03,
+M02,قوائم الأقسام والزائر السري والتدقيق الداخلي والمطبخ,الجولات,—,accounts.ts BUILTIN_FORMS,—,checklists,DEFERRED,—,
+M02,تعديل قوائم الفحص,الجولات,checklists,rounds.ts openEditor/saveEditor; ed-*,/db,checklists,NEEDS CONFIRMATION,S03,OQ-20
+M02,جدولة الجولات وجولات التدقيق,جدولة الجولات، جولات التدقيق,—,rounds.ts sched*; plan,—,schedules,DEFERRED,—,
+M02,تدقيق SOP للأقسام,متابعة SOP,trainer,rounds.ts sop*,—,—,DEFERRED,—,ص2; ص4
+M02,إعادة صياغة الملاحظات بالذكاء الاصطناعي,جولات الملاحظات,—,rounds.ts walkAiForm,/ai/rewrite,—,DEFERRED,—,
+M03,إنشاء إجراء يدوي,الإجراءات التصحيحية,capa,guests.ts capaForm,/db,capa,REQUIRED,S03,
+M03,الربط بالجولة والبند,الإجراءات,—,"rounds.ts answer (auditId, auditItem); walkSave (walkId)",/db,"capa, audit_items",REQUIRED,S03,ص2
+M03,ملاحظات قسمي,ملاحظات قسمي,"maintlead, hklead",dept.ts myDeptItems/dfFolders; DeptView.tsx,/db list (dept filter),capa,REQUIRED,S03,ص3
+M03,رد القسم من الحساب,ملاحظات قسمي,reply,dept.ts deptReplyForm/deptReplySave,/db (field-level),"capa, photos",REQUIRED,S03,ص3
+M03,رابط القسم,صفحة ?w=,"admin, quality, manager (ينشئ) · عام (يرد)",rounds.ts walkLinkFor/walkReplyBoot/wrForm,"/walk/link, /walk/view, /walk/photo, /walk/reply","walk_links, capa, photos",REQUIRED,S03,ص2; ص3
+M03,إرسال تقرير الجولة للأقسام بالبريد,جولات الملاحظات,capa,rounds.ts walkSendGo,/mail/send,—,NEEDS CONFIRMATION,S03,OQ-11
+M03,صور وفيديو بعد المعالجة,الإجراءات، ملاحظات قسمي، RoundRun,"rounds, capa, reply",guests.ts capaAddPhotos/capaAddVideo,"/file/*, /db","photos, capa",REQUIRED,S03,ص2
+M03,الإغلاق بواسطة منفّذ الجولة,RoundRun، الإجراءات,منفّذ الجولة,guests.ts capaAddPhotos {close:true},/db (rule),capa,REQUIRED,S03,ص2
+M03,إغلاق/إعادة فتح ملاحظات جولات الملاحظات,جولات الملاحظات,capa,main.ts wf-close/wf-reopen,/db,capa,REQUIRED,S03,
+M03,التحقق من الفعالية بعد 30 يوماً,الإجراءات,quality (capa),domain.ts verifyDue; main.ts cp-eff,/db,capa,REQUIRED,S03,ص2; OQ-08
+M03,تصعيد الإجراء المتأخر,الإجراءات,capa,guests.ts escalateCapa (esc-a),/db (+ Job اختياري),capa,REQUIRED (يدوي) / NEEDS CONFIRMATION (آلي),S03,
+M03,أوامر الصيانة والصيانة الوقائية والأصول,أوامر الصيانة,—,"maint, wo-*",—,workorders,DEFERRED,—,ص3
+M04,إضافة تقييم يدوياً,التقييمات,reviews,guests.ts reviewForm; ReviewModals.tsx,/db,reviews,REQUIRED,S04,قرار الإدارة
+M04,تعديل التقييم ومتابعة السلبي,التقييمات,reviews,guests.ts reviewForm; main.ts reply-r,/db,reviews,REQUIRED,S04,
+M04,البحث والتصفية,التقييمات,reviews,ReviewsView.tsx (فلاتر في المتصفح),/db list,reviews,REQUIRED,S04,
+M04,الحذف الجماعي,التقييمات,"quality, admin",main.ts rv-selmode/rv-delsel,/db,reviews,REQUIRED,S04,
+M04,استيراد التقييمات من Excel,التقييمات,reviews,غير موجود: متطلب جديد,/api/reviews/import [جديد],"reviews, import_batches",REQUIRED (جديد محدود),S04,قرار الإدارة; OQ-12; OQ-13
+M04,سجل التقييمات Excel,التقييمات,reviews,reviews.ts rvXlsx,—,reviews,REQUIRED,S04,
+M04,التصنيف (الموضوع),التقييمات,—,domain.ts guessItem/RV_TOPICS,—,reviews,REQUIRED (آلي) / NEEDS CONFIRMATION (يدوي),S04,OQ-28
+M04,قراءة التقييمات من الصور بالذكاء الاصطناعي,التقييمات,—,aiFiles.ts aiRevForm (ai-rev),—,—,DEFERRED,—,ص3
+M04,القراءات اليومية لدرجات المنصات,التقييمات,—,"rg-*, sn-*",—,reviewLog,NEEDS CONFIRMATION,—,OQ-21
+M04,مكالمات المجاملة ورسائل واتساب واستيراد المقيمين,مكالمات المجاملة، رسائل النزلاء,—,"cc-*, msg-*, ih-*",—,"courtesy, msgjobs, inhouse",DEFERRED,—,ص3
+M05,مؤشر حل الشكاوى ضمن SLA,مؤشرات الأداء، لوحتي,kpi,kpi.ts kSla,/db list,complaints,REQUIRED,S02→S05,
+M05,مؤشر الشكاوى المتكررة,مؤشرات الأداء,kpi,kpi.ts kRepeat,/db list,complaints,REQUIRED,S02→S05,
+M05,مؤشر الامتثال في التدقيق,مؤشرات الأداء,kpi,kpi.ts kAudit,/db list,audits,REQUIRED,S03→S05,
+M05,مؤشر إغلاق الإجراءات التصحيحية,مؤشرات الأداء,kpi,kpi.ts kCapa,/db list,capa,REQUIRED,S03→S05,
+M05,مؤشر متوسط التقييمات,مؤشرات الأداء,kpi,kpi.ts kRating,/db list,reviews,REQUIRED,S04→S05,
+M05,مؤشر تقييم المنصات pf,مؤشرات الأداء,kpi,kpi.ts kPf,—,reviewLog,NEEDS CONFIRMATION,—,OQ-21
+M05,مؤشرات SOP والشكاوى الخارجية والاستبيانات والمكالمات,مؤشرات الأداء,—,kpi.ts kAudit(sop)/kExt/kGuest/kCalls,—,—,DEFERRED,—,
+M05,التقرير الأسبوعي,التقارير,reports,reports.ts weeklyData; src/reports/weekly.tsx,/db list,"complaints, reviews, capa",REQUIRED,S02→S05,
+M05,التقرير الشهري,التقارير,reports,reports.ts monthlyData/recsFor; src/reports/monthly.tsx,/db list,الكل,REQUIRED,S05,
+M05,التقرير الأسبوعي للشكاوى PPT/PDF/خطة,التقارير,reports,reports.ts cwData/cwPptx (cw-*),/db list,complaints,REQUIRED,S02,
+M05,تقرير نشاط الموظف,التقارير,"reception, inspector",reports.ts mineHtml,/db list,"audits, complaints",REQUIRED,S03,
+M05,التقارير الذكية,التقارير,—,reports.ts airBuild (air-*),—,—,DEFERRED,—,
+M05,التقييمات ومكالمات المجاملة / التقرير اليومي للتقييمات,التقارير,—,"gw-open, rd-open",—,—,DEFERRED,—,
+M05,التقارير المعتمدة,التقارير المعتمدة,—,pubrep,—,pubreports,NEEDS CONFIRMATION,—,OQ-21
+M05,إرسال التقارير بالبريد,التقارير,—,"rep-email, aud-email, cw-send",/mail/send,—,NEEDS CONFIRMATION,—,OQ-11

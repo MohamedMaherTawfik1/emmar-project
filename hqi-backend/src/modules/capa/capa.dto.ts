@@ -1,0 +1,5 @@
+import { ArrayMaxSize, ArrayUnique, IsArray, IsIn, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+export class AssignActionDto { @ApiProperty() @IsString() @Length(1,64) departmentId!:string; @ApiPropertyOptional({nullable:true}) @IsOptional() @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/) dueDate?:string|null; }
+export class DepartmentReplyDto { @ApiProperty({enum:['in_progress','completed']}) @IsIn(['in_progress','completed']) status!:'in_progress'|'completed'; @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) note?:string; @ApiPropertyOptional() @IsOptional() @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/) eta?:string; @ApiPropertyOptional({type:[String]}) @IsOptional() @IsArray() @ArrayUnique() @ArrayMaxSize(10) @IsString({each:true}) @Length(1,64,{each:true}) evidenceIds?:string[]; }
+export class VerifyActionDto { @ApiProperty() @IsString() @Length(1,160) result!:string; @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) note?:string; }
