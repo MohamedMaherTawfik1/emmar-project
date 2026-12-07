@@ -1,0 +1,4 @@
+const fs=require('fs'),crypto=require('crypto'),assert=require('assert/strict');
+const html=fs.readFileSync('dist/index.html','utf8');const meta=html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);assert.ok(meta,'API build CSP is required');
+const policy=meta[1];assert.match(policy,/default-src 'self'/);assert.match(policy,/object-src 'none'/);assert.ok(!/script-src[^;]*'unsafe-inline'/.test(policy));
+const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(Boolean);assert.ok(inline.length);for(const script of inline){const hash=crypto.createHash('sha256').update(script).digest('base64');assert.ok(policy.includes(`'sha256-${hash}'`),'inline script must match CSP hash');}console.log('PASS: API build CSP and inline-script hashes');

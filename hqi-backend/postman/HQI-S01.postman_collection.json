@@ -646,6 +646,33 @@
           }
         }
       ]
+    },
+    {
+      "name": "S05 Metrics and Reports",
+      "item": [
+        {
+          "name": "Metrics",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/metrics"
+          }
+        },
+        {
+          "name": "Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports"
+          }
+        },
+        {
+          "name": "Export report XLSX",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/export"
+          }
+        }
+      ],
+      "description": "Authenticated S05 aggregates. Optional query parameters: hotelId, from, to (YYYY-MM-DD, Asia/Riyadh). Only source sections authorized for this user are returned; export returns XLSX."
     }
   ]
 }

@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import 'dotenv/config';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { entities } from './entity-registry';
+import { readFileSync } from 'fs';
 
 export function databaseOptions(): DataSourceOptions {
   const required = (key: string) => { const v = process.env[key]; if (!v) throw new Error(`${key} is required`); return v; };
@@ -11,7 +12,11 @@ export function databaseOptions(): DataSourceOptions {
   if (password === undefined || (!password && (process.env.NODE_ENV === 'production' || !['127.0.0.1','localhost','::1'].includes(host)))) throw new Error('DB_PASSWORD is required outside local development');
   const port = Number(process.env.DB_PORT ?? 3306);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid DB_PORT');
-  return { type:'mysql', host, port, username:required('DB_USER'), password, database:required('DB_NAME'), timezone:'Z', charset:'utf8mb4', synchronize:false, entities, migrations:[__dirname + '/migrations/*{.js,.ts}'], extra:{connectionLimit:10} };
+  const remote=!['127.0.0.1','localhost','::1'].includes(host);
+  const caPath=process.env.DB_SSL_CA_PATH;
+  if(process.env.NODE_ENV==='production' && remote && !caPath) throw new Error('Remote production DB requires DB_SSL_CA_PATH');
+  const ssl=caPath?{ca:readFileSync(caPath,'utf8'),rejectUnauthorized:true}:undefined;
+  return { type:'mysql', host, port, username:required('DB_USER'), password, database:required('DB_NAME'), timezone:'Z', charset:'utf8mb4', synchronize:false, entities, migrations:[__dirname + '/migrations/*{.js,.ts}'], extra:{connectionLimit:10},ssl };
 }
 export async function initializeUtc(ds: DataSource): Promise<DataSource> {
   await ds.initialize();

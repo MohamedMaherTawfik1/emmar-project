@@ -49,3 +49,7 @@ A failed inspection item atomically creates one corrective action linked to its 
 ## S04 manual reviews
 
 Authorized users can create, edit, filter and follow up manual Google, Booking, Agoda and Tripadvisor reviews. Hotel assignments are enforced server-side. The `reviews.read` and `reviews.write` permissions are deny-by-default; `REVIEWS_LOCAL_ROLE_GRANTS=true` enables local/test grants only, while production approval remains required. Averages are computed per platform from matching stored reviews using the original normalization formula; three stars or fewer are negative. These figures are not external platform totals. Excel import is available under a configurable policy; see `docs/S04-EXCEL-IMPORT.md`. No AI or external synchronization is included. See `docs/S04-MANUAL-REVIEWS.md`.
+
+## S05 metrics and reports
+
+See `docs/S05-METRICS.md` for scoped formulas, filters, exports, permissions and database acceptance testing.

@@ -10,7 +10,7 @@ function dateRiyadh(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riy
 @Injectable() export class ComplaintsService implements OnModuleInit, OnModuleDestroy {
  private timer?:NodeJS.Timeout;
  constructor(private db:DataSource) {}
- onModuleInit(){this.timer=setInterval(()=>void this.tick().catch(e=>console.error('Complaint scheduler failed:',e.message)),process.env.NODE_ENV==='test'&&Number(process.env.COMPLAINT_TEST_POLL_MS)>=250?Number(process.env.COMPLAINT_TEST_POLL_MS):30000);this.timer.unref();}
+ onModuleInit(){this.timer=setInterval(()=>void this.tick().catch(e=>console.error('Complaint scheduler failed:',e instanceof Error?e.constructor.name:'Error')),process.env.NODE_ENV==='test'&&Number(process.env.COMPLAINT_TEST_POLL_MS)>=250?Number(process.env.COMPLAINT_TEST_POLL_MS):30000);this.timer.unref();}
  onModuleDestroy(){if(this.timer)clearInterval(this.timer);}
  private async event(m:EntityManager,id:string,kind:string,actorId:string|null,detail:string|null=null,key:string|null=null){await m.query('INSERT IGNORE INTO complaint_events (id,complaint_id,kind,event_key,actor_id,created_at,detail) VALUES (?,?,?,?,?,UTC_TIMESTAMP(3),?)',[randomUUID(),id,kind,key ? id+':'+key : null,actorId,detail]);}
  private checkScope(p:Principal,c:any){if(!hasHotel(p,c.hotel_id))throw new NotFoundException();if(!p.globalScope && !['fodesk','reception','afom','quality','admin'].includes(p.roleId) && (!p.departmentId||p.departmentId!==c.department_id))throw new NotFoundException();}

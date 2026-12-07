@@ -14,7 +14,7 @@ import { Principal } from '../interfaces/principal';
   if (this.reflector.getAllAndOverride<boolean>('public',[ctx.getHandler(),ctx.getClass()])) return true;
   const req=ctx.switchToHttp().getRequest(); const auth=String(req.headers.authorization || '');
   if (!auth.startsWith('Bearer ')) throw new UnauthorizedException();
-  let payload:any; try { payload=await this.jwt.verifyAsync(auth.slice(7),{secret:process.env.JWT_SECRET}); } catch { throw new UnauthorizedException(); }
+  let payload:any; try { payload=await this.jwt.verifyAsync(auth.slice(7),{secret:process.env.JWT_SECRET,algorithms:['HS256']}); } catch { throw new UnauthorizedException(); }
   if (payload.typ !== 'access' || typeof payload.sub !== 'string' || typeof payload.sid !== 'string') throw new UnauthorizedException();
   const user=await this.users.findOneBy({id:payload.sub,active:true}); const session=await this.sessions.findOneBy({id:payload.sid,userId:payload.sub});
   if (!user || !session || session.revokedAt || session.expiresAt <= new Date()) throw new UnauthorizedException();

@@ -35,7 +35,9 @@ async function call(route,{method='GET',body,token,expected=200}={}){const heade
   const oldRefresh=auth.refreshToken;
   const rotated=await call('/auth/refresh',{method:'POST',body:{refreshToken:oldRefresh},expected:201});
   await call('/auth/refresh',{method:'POST',body:{refreshToken:oldRefresh},expected:401});
-  const admin=rotated.accessToken;
+  await call('/auth/me',{token:rotated.accessToken,expected:401});
+  auth=await call('/auth/login',{method:'POST',body:{email:adminEmail,password:changedPassword},expected:201});
+  const admin=auth.accessToken;
   const roles=await call('/roles',{token:admin});assert.ok(roles.some(r=>r.id==='admin'));
   const hotel1=await call('/hotels',{method:'POST',token:admin,body:{name:'اختبار فندق أول'},expected:201});
   const hotel2=await call('/hotels',{method:'POST',token:admin,body:{name:'اختبار فندق ثان'},expected:201});
@@ -65,7 +67,7 @@ async function call(route,{method='GET',body,token,expected=200}={}){const heade
   await call('/users/'+a.user.id,{method:'PATCH',token:admin,body:{name:'Updated acceptance user'}});await call('/auth/me',{token:a.session.accessToken,expected:401});
   const expiring=await call('/auth/login',{method:'POST',body:{email:a.email,password:a.password},expected:201});const sid=JSON.parse(Buffer.from(expiring.accessToken.split('.')[1],'base64url').toString()).sid;await connection.execute(`UPDATE \`${dbName}\`.sessions SET expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 MINUTE) WHERE id=?`,[sid]);await call('/auth/me',{token:expiring.accessToken,expected:401});await call('/auth/refresh',{method:'POST',body:{refreshToken:expiring.refreshToken},expected:401});
   const root=await fetch('http://127.0.0.1:3002/api/docs-json');assert.equal(root.status,200);const doc=await root.json();for(const route of ['/api/v1/auth/login','/api/v1/users','/api/v1/files','/api/v1/audit-log'])assert.ok(doc.paths[route]);
-  const collection=JSON.parse(fs.readFileSync('postman/HQI-S01.postman_collection.json','utf8'));assert.ok(collection.item.length>=15);for(const item of collection.item){const route=item.request.url.replace('{{baseUrl}}','/api/v1').replace(/\{\{(?:hotelId|departmentId|userId|fileId)\}\}/g,'{id}');assert.ok(doc.paths[route]?.[item.request.method.toLowerCase()],`Postman route missing from Swagger: ${item.name}`);}
+  const collection=JSON.parse(fs.readFileSync('postman/HQI-S01.postman_collection.json','utf8'));assert.ok(collection.item.length>=15);const flatten=items=>items.flatMap(item=>item.item?flatten(item.item):[item]);for(const item of flatten(collection.item)){const route=item.request.url.replace('{{baseUrl}}','/api/v1').replace(/\{\{(?:hotelId|departmentId|userId|fileId|importBatchId)\}\}/g,'{id}');assert.ok(doc.paths[route]?.[item.request.method.toLowerCase()],`Postman route missing from Swagger: ${item.name}`);}
   await stop();await start();const persisted=await call('/hotels',{token:admin});assert.ok(persisted.some(h=>h.id===hotel1.id&&h.name==='اختبار فندق محدّث'));
   const pathEnv=`C:\\xampp\\mysql\\bin;${process.env.PATH}`; const backupEnv={PATH:pathEnv,MYSQL_PWD:env.DB_PASSWORD||''};
   run('pwsh',['-NoProfile','-File','scripts/backup.ps1','-OutputFile',backup],backupEnv);

@@ -18,3 +18,11 @@ describe('UsersService scope',()=>{
   await expect(service.get(actor,'u')).rejects.toBeInstanceOf(NotFoundException);
  });
 });
+  it('prevents resetting or downgrading a user with permissions the actor lacks',async()=>{
+   const user={id:'u',roleId:'admin',departmentId:'d1',globalScope:false};
+   const users={findOneBy:jest.fn().mockResolvedValue(user)},assignments={findBy:jest.fn().mockResolvedValue([{hotelId:'h1'}])};
+   const db={getRepository:jest.fn().mockReturnValue({findBy:jest.fn().mockResolvedValue([{permissionId:'roles.manage'}])})};
+   const service=new UsersService(db as any,users as any,assignments as any,{} as any);
+   await expect(service.resetPassword(actor,'u',{password:'long-enough-password'})).rejects.toBeInstanceOf(NotFoundException);
+   await expect(service.update(actor,'u',{roleId:'viewer'})).rejects.toBeInstanceOf(NotFoundException);
+  });

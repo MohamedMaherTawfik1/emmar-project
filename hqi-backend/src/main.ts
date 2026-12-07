@@ -4,13 +4,17 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { validateConfig } from './config/config';
+import { trustedProxyCidrs, validateConfig } from './config/config';
 import { ApiErrorFilter } from './common/filters/api-error.filter';
+import { createRequestLimiter } from './common/guards/request-limiter';
 
 async function bootstrap() {
   validateConfig();
   const app = await NestFactory.create(AppModule);
+  const proxyCidrs=trustedProxyCidrs();
+  if(proxyCidrs.length) app.getHttpAdapter().getInstance().set('trust proxy',proxyCidrs);
   app.use(helmet());
+  app.use(createRequestLimiter());
   app.use((_req: any, res: any, next: () => void) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Referrer-Policy', 'no-referrer'); next(); });
   app.useGlobalFilters(new ApiErrorFilter());
   app.setGlobalPrefix('api/v1');
