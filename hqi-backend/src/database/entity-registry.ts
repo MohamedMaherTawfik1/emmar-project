@@ -9,4 +9,7 @@ import { Session } from '../modules/auth/entities/session.entity';
 import { FileRecord } from '../modules/files/entities/file-record.entity';
 import { AuditLog } from '../modules/audit-logs/entities/audit-log.entity';
 
-export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog];
+import { Review } from '../modules/reviews/entities/review.entity';
+import { ReviewEvent } from '../modules/reviews/entities/review-event.entity';
+
+export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog, Review, ReviewEvent];

@@ -595,6 +595,57 @@
           ]
         }
       }
+    },
+    {
+      "name": "S04 Review Excel Import",
+      "item": [
+        {
+          "name": "Download template",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/review-import/template"
+          }
+        },
+        {
+          "name": "Preview Excel",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "hotelId",
+                  "value": "{{hotelId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/review-import/preview"
+          }
+        },
+        {
+          "name": "Confirm selected rows",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"rowNumbers\":[2]}"
+            },
+            "url": "{{baseUrl}}/review-import/{{importBatchId}}/commit"
+          }
+        }
+      ]
     }
   ]
 }

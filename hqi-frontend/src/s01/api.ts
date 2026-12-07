@@ -25,5 +25,8 @@ export class ApiClient {
  async logout(){try {if(this.tokens)await this.json('/auth/logout','POST');} finally {this.clear();}}
  async changePassword(currentPassword:string,newPassword:string){await this.json('/auth/password','POST',{currentPassword,newPassword});this.clear();}
  async upload(file:File,hotelId:string,departmentId?:string){const body=new FormData();body.set('file',file);body.set('hotelId',hotelId);if(departmentId)body.set('departmentId',departmentId);return (await (await this.send('/files',{method:'POST',body})).json() as Envelope<{id:string;mime:string;sizeBytes:number}>).data;}
+ async downloadCapaEvidence(actionId:string,fileId:string){const response=await this.send('/capa/'+encodeURIComponent(actionId)+'/files/'+encodeURIComponent(fileId));return response.blob();}
+ async reviewTemplate(){return (await this.send('/review-import/template')).blob();}
+ async reviewImportPreview<T>(hotelId:string,file:File){const body=new FormData();body.set('hotelId',hotelId);body.set('file',file);return (await (await this.send('/review-import/preview',{method:'POST',body})).json() as Envelope<T>).data;}
  async download(id:string){const response=await this.send('/files/'+encodeURIComponent(id));return response.blob();}
 }

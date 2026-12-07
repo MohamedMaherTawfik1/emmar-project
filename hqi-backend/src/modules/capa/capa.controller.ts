@@ -7,6 +7,7 @@ import { CapaService } from './capa.service';
 @ApiBearerAuth() @ApiTags('Corrective actions') @Controller('capa') export class CapaController {
  constructor(private service:CapaService) {}
  @Get() @Require('capa.read') list(@Req() r:any){return this.service.list(r.user);}
+ @Get('departments') @Require('capa.assign') departments(){return this.service.departments();}
  @Get(':id') @Require('capa.read') get(@Req() r:any,@Param('id') id:string){return this.service.detail(r.user,id);}
  @Post(':id/assign') @Require('capa.assign') assign(@Req() r:any,@Param('id') id:string,@Body() dto:AssignActionDto){return this.service.assign(r.user,id,dto);}
  @Post(':id/reply') @Require('capa.reply') reply(@Req() r:any,@Param('id') id:string,@Body() dto:DepartmentReplyDto){return this.service.reply(r.user,id,dto);}

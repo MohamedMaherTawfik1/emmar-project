@@ -1,0 +1,7 @@
+# S03 CAPA and department notes
+
+The `corrective_actions` table has unique finding and inspection/item constraints. Its creation and update share the inspection item transaction. Existing inspection findings are backfilled by migration; existing unassigned findings use the checklist's existing department when an active matching department exists, otherwise remain unassigned until the owner assigns them. Correcting an item can withdraw an action before work starts; changing it after work begins is rejected. No deadline or notification channel is assumed.
+
+The assigned department can submit in-progress notes only with an explicit ETA, and completed notes only with an owned, hotel-scoped, protected image/video uploaded after work began. Completion is not closure. The inspection owner closes the completed action; a different Quality user verifies the closed action and the result is kept in append-only event history. CAPA-specific evidence reads check the action's hotel and owner/department/Quality relationship.
+
+The API test `test/s03-capa-acceptance.cjs` runs isolated journeys in both hotels, including repeated item saves, role and department denial, due and overdue status, evidence, owner closure and Quality verification. `CAPA_LOCAL_ROLE_GRANTS=true` is local/test only and has no production effect; production permissions and verification vocabulary require approval. A browser end-to-end acceptance and production release review remain outstanding.
