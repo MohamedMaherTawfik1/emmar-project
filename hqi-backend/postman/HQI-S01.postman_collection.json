@@ -670,9 +670,23 @@
             "method": "GET",
             "url": "{{baseUrl}}/reports/export"
           }
+        },
+        {
+          "name": "Report layout",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/layout"
+          }
+        },
+        {
+          "name": "Word report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/word"
+          }
         }
       ],
-      "description": "Authenticated S05 aggregates. Optional query parameters: hotelId, from, to (YYYY-MM-DD, Asia/Riyadh). Only source sections authorized for this user are returned; export returns XLSX."
+      "description": "Authenticated S05 aggregates. Optional query parameters: hotelId, from, to (YYYY-MM-DD, Asia/Riyadh). Only source sections authorized for this user are returned; export returns XLSX. Report layout and Word accept kind=weekly or monthly and the same hotel/date filters."
     }
   ]
 }

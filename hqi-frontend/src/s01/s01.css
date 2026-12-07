@@ -5,3 +5,8 @@
 .s02-guest{min-height:100vh;padding:40px 16px;background:var(--hqi-canvas);display:flex;justify-content:center;align-items:flex-start}.s02-guest>.card{width:min(640px,100%);padding:28px}.s02-guest h1{margin-top:30px}.s02-link{overflow-wrap:anywhere}.s01-form textarea,.s02-filters select{width:100%;border:1px solid var(--hqi-control-border);border-radius:8px;background:var(--hqi-surface);color:var(--hqi-text);padding:10px;font:inherit}.s02-filters{display:flex;gap:12px;flex-wrap:wrap}.s02-filters label{display:grid;gap:5px;min-width:150px}
 
 .s03-item{display:grid;gap:8px;padding:16px 0;border-bottom:1px solid var(--hqi-line)}.s03-item label{display:grid;gap:4px}.s03-item textarea{max-width:700px;min-height:65px}.s03-item button[aria-pressed=true]{background:var(--hqi-primary);color:var(--hqi-on-primary)}@media print{.rail,.s01-actions,button,input[type=file]{display:none!important}.s03-item{break-inside:avoid}}
+@media print {
+ .s01-app:has(.s05-print-root) .rail,.s01-app:has(.s05-print-root) .s01-heading,.s01-app:has(.s05-print-root) .s05-report-controls,.s01-app:has(.s05-print-root) .alert {display:none!important}
+ .s01-app:has(.s05-print-root) main,.s01-app:has(.s05-print-root) .wrap {display:block!important;width:100%!important;margin:0!important;padding:0!important}
+ .s05-print-root .paper {width:100%;box-shadow:none;break-after:auto}
+}

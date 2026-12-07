@@ -1,12 +1,15 @@
 import { Controller, Get, Query, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiProduces, ApiTags, ApiOkResponse } from '@nestjs/swagger';
 import { Require } from '../../common/decorators/access.decorator';
-import { MetricsQueryDto } from './metrics.dto';
+import { MetricsQueryDto,ReportQueryDto } from './metrics.dto';
+import { ReportsService } from './reports.service';
 import { MetricsService } from './metrics.service';
 import { Response } from 'express';
 @ApiBearerAuth() @ApiTags('Metrics and reports') @Controller() export class MetricsController {
- constructor(private readonly service:MetricsService){}
+ constructor(private readonly service:MetricsService,private readonly reports:ReportsService){}
  @Get('metrics') @Require('self') @ApiOkResponse({description:'Scoped aggregates; unauthorized source sections are null. Dates use Asia/Riyadh.'}) @ApiOperation({summary:'Scoped S05 KPI aggregates, by business date and hotel'}) metrics(@Req() r:any,@Query() f:MetricsQueryDto){return this.service.get(r.user,f);}
- @Get('reports/export') @Require('self') @ApiOkResponse({description:'XLSX of authorized aggregate data.'}) @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') @ApiOperation({summary:'Export the scoped reporting data as XLSX'}) async export(@Req() r:any,@Query() f:MetricsQueryDto,@Res() res:Response){const buffer=await this.service.spreadsheet(r.user,f);res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition','attachment; filename="hqi-report.xlsx"');res.send(buffer);}
+ @Get('reports/layout') @Require('self') @ApiOperation({summary:'Weekly or monthly scoped report by hotel'}) layout(@Req() r:any,@Query() f:ReportQueryDto){return this.reports.layout(r.user,f);}
+ @Get('reports/word') @Require('self') @ApiProduces('application/vnd.openxmlformats-officedocument.wordprocessingml.document') @ApiOperation({summary:'Download scoped weekly or monthly Word report'}) async word(@Req() r:any,@Query() f:ReportQueryDto,@Res() res:Response){const buffer=await this.reports.word(r.user,f);res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.wordprocessingml.document');res.setHeader('Content-Disposition','attachment; filename="hqi-report.docx"');res.send(buffer);}
+ @Get('reports/export') @Require('self') @ApiOkResponse({description:'XLSX of authorized aggregate data.'}) @ApiProduces('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') @ApiOperation({summary:'Export the scoped reporting data as XLSX'}) async export(@Req() r:any,@Query() f:ReportQueryDto,@Res() res:Response){const buffer=await this.service.spreadsheet(r.user,f);res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition','attachment; filename="hqi-report.xlsx"');res.send(buffer);}
  @Get('reports') @Require('self') @ApiOkResponse({description:'Same scoped data for reporting, with hotel and date filters.'}) @ApiOperation({summary:'Scoped reporting data for a selected period'}) report(@Req() r:any,@Query() f:MetricsQueryDto){return this.service.get(r.user,f);}
 }

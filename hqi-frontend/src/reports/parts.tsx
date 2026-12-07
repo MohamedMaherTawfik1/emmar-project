@@ -23,8 +23,8 @@ export const Raw = ({ html: h, as: Tag = 'div', className }: { html: string; as?
 
 /* ---------- page parts shared by the report documents ---------- */
 /** `raw`: title and sub are HTML from a legacy template (still escaped there) */
-export function PaperHead({ title, sub, raw }: { title: ReactNode; sub: ReactNode; raw?: boolean }) {
-  const h = H();
+export function PaperHead({ title, sub, raw, context }: { title: ReactNode; sub: ReactNode; raw?: boolean; context?: {brandName:()=>string;repLogo:()=>string} }) {
+  const h = context ?? H();
   return (
     <div className="ph">
       <div>
@@ -36,8 +36,8 @@ export function PaperHead({ title, sub, raw }: { title: ReactNode; sub: ReactNod
     </div>
   );
 }
-export function PaperFoot({ i, n }: { i: number; n: number }) {
-  const h = H();
+export function PaperFoot({ i, n, context }: { i: number; n: number; context?: {signTitle:()=>string;fDateY:(s:string)=>string;today:()=>string} }) {
+  const h = context ?? H();
   return <div className="pfoot"><span>{`أُعدّ بواسطة ${h.signTitle()} · ${h.fDateY(h.today())}`}</span><span className="num">{`صفحة ${i} من ${n}`}</span></div>;
 }
 /** text the reader may correct on the page before exporting; the correction is kept in REP.edits */
