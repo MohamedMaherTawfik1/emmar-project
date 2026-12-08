@@ -1,11 +1,12 @@
 import type { ApiClient,Principal } from './api';
 import { visibleTabs, type Tab } from './navigation';
-export type GroupId='main'|'guest'|'inspection'|'actions'|'admin';
+export type GroupId='main'|'guest'|'inspection'|'actions'|'training'|'admin';
 export const groups: {id:GroupId;ar:string;en:string;tabs:Tab[]}[]=[
  {id:'main',ar:'الرئيسية',en:'Overview',tabs:['home','me','dashboard','reports']},
  {id:'guest',ar:'آراء وشكاوى النزلاء',en:'Guest feedback',tabs:['complaints','reviews']},
  {id:'inspection',ar:'التدقيق والجولات الميدانية',en:'Inspections and walks',tabs:['inspections']},
  {id:'actions',ar:'التشغيل ومتابعة البلاغات',en:'Operations and follow-up',tabs:['capa']},
+ {id:'training',ar:'التدريب',en:'Training',tabs:['training']},
  {id:'admin',ar:'الإدارة والإعدادات',en:'Administration',tabs:['users','roles','hotels','departments','files','audit']}
 ];
 export function allowedGroups(me:Pick<Principal,'permissions'|'mustChange'>){const allowed=visibleTabs(me);return groups.map(g=>({...g,tabs:g.tabs.filter(t=>allowed.includes(t))})).filter(g=>g.tabs.length);}

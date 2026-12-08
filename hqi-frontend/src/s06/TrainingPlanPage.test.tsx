@@ -1,0 +1,9 @@
+import {renderToStaticMarkup} from 'react-dom/server';
+import {describe,it,expect,vi} from 'vitest';
+import {TrainingRows} from './TrainingPlanPage';
+import type {Principal} from '../s01/api';
+import type {TrainingPlan,TrainingState} from './training-api';
+const me:Principal={id:'u',name:'Test',email:'x',roleId:'hklead',departmentId:'d',departmentName:'Housekeeping',globalScope:false,hotelIds:['h'],permissions:['training.plan.read'],mustChange:false};
+const rows=(['draft','scheduled','overdue','completed','cancelled'] as TrainingState[]).map((state,i)=>({id:String(i),hotelId:'h',departmentId:'d',topic:'Fire safety',trainingDate:'2027-02-14',trainingTime:'09:30',trainer:'Trainer',sopReference:null,status:state==='draft'?'draft':state==='cancelled'?'cancelled':'published',state,publishedAt:null,publishedBy:null,cancelledAt:null,completedAt:null,version:1} as TrainingPlan));
+const props={rows,hotels:[{id:'h',name:'Hotel',active:true}],departments:[],me,en:true,busy:false,onEdit:vi.fn(),onTransition:vi.fn()};
+describe('training plan presentation',()=>{it('shows every backend state and hides actions for a read-only department head',()=>{const html=renderToStaticMarkup(<TrainingRows {...props} canManage={false}/>);for(const state of ['Draft','Scheduled','Overdue','Completed','Cancelled'])expect(html).toContain(state);expect(html).toContain('Housekeeping');expect(html).not.toContain('Publish</button>');expect(html).not.toContain('Edit</button>');});it('offers draft editing and publishing only to managers',()=>{const html=renderToStaticMarkup(<TrainingRows {...props} canManage/>);expect(html).toContain('Publish</button>');expect(html).toContain('Edit</button>');expect(html).toContain('Cancel plan</button>');});it('shows a real empty state',()=>{expect(renderToStaticMarkup(<TrainingRows {...props} rows={[]} canManage={false}/>)).toContain('No training plans match');});});

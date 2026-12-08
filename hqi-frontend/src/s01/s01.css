@@ -68,3 +68,4 @@ html .s01-app .global-sidebar .sidebar-link[aria-current="page"]{background:var(
 /* Keep sidebar labels and controls readable on the brown surface in both themes. */
 html .s01-app .global-sidebar{--hqi-rail-text:#fff;--hqi-rail-muted:#fff;--rail-muted:#fff;color:#fff}
 html .s01-app .global-sidebar :is(.hq-name,.hq-full,.sidebar-collapse,.sidebar-group-title,.sidebar-group-title:hover,.nav-chev,.sidebar-link,.sidebar-link:hover,.sidebar-link[aria-current="page"],.sidebar-label,.sidebar-icon,.sidebar-count,.rf-user,.rf-user b,.sidebar-footer small,.sidebar-logout,.sidebar-logout:hover,.sidebar-logout span){color:#fff;opacity:1}
+.training-department-input{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.training-department-input input{flex:1;min-width:180px}.training-table{min-width:900px}.training-page .s02-filters{margin-top:14px}.training-page .s01-chips{gap:6px}
