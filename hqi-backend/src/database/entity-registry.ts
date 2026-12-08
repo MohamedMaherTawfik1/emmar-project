@@ -12,4 +12,5 @@ import { AuditLog } from '../modules/audit-logs/entities/audit-log.entity';
 import { Review } from '../modules/reviews/entities/review.entity';
 import { ReviewEvent } from '../modules/reviews/entities/review-event.entity';
 
-export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog, Review, ReviewEvent];
+import { TrainingPlan } from '../modules/training-plan/entities/training-plan.entity';
+export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog, Review, ReviewEvent, TrainingPlan];

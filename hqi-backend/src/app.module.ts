@@ -15,5 +15,6 @@ import { CapaModule } from './modules/capa/capa.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
-@Module({imports:[DatabaseModule,AuthModule,UsersModule,RolesModule,PermissionsModule,HotelsModule,DepartmentsModule,FilesModule,AuditLogsModule,HealthModule,ComplaintsModule,InspectionsModule,CapaModule,ReviewsModule,MetricsModule,NotificationsModule]})
+import { TrainingPlanModule } from './modules/training-plan/training-plan.module';
+@Module({imports:[DatabaseModule,AuthModule,UsersModule,RolesModule,PermissionsModule,HotelsModule,DepartmentsModule,FilesModule,AuditLogsModule,HealthModule,ComplaintsModule,InspectionsModule,CapaModule,ReviewsModule,MetricsModule,NotificationsModule,TrainingPlanModule]})
 export class AppModule {}
