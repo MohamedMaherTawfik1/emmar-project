@@ -1,6 +1,6 @@
 export type Metrics={complaints:null|{total:number;open:number;closed:number;overdue:number;onTime:number;slaDenominator:number;slaPercent:number|null;recurringCount:number},inspections:null|{rounds:number;pass:number;fail:number;notApplicable:number;compliancePercent:number|null},capa:null|{total:number;open:number;overdue:number;closed:number;onTime:number;dueDenominator:number;onTimePercent:number|null},reviews:null|{total:number;negative:number;uncontactedNegative:number;averageStars:number|null}};
 export type Period={month:string;metrics:Metrics};
-export type KpiHistory={month:string;periods:Period[];hotels:{id:string;name:string;metrics:Metrics}[]};
+export type KpiHistory={month:string;periods:Period[];hotels:{id:string;name:string;metrics:Metrics;periods?:Period[]}[]};
 export type KpiId='sla'|'capa'|'inspection'|'sop'|'external'|'satisfaction'|'platform'|'recurrence'|'nights'|'repeat'|'rating';
 export type Definition={id:KpiId;ar:string;en:string;unit:string;formulaAr:string;formulaEn:string};
 export const definitions:Definition[]=[
@@ -19,3 +19,8 @@ export const definitions:Definition[]=[
 export function valueOf(id:KpiId,m:Metrics|null|undefined):number|null{if(!m)return null;switch(id){case 'sla':return m.complaints?.slaPercent??null;case 'capa':return m.capa?.onTimePercent??null;case 'inspection':return m.inspections?.compliancePercent??null;case 'repeat':return m.complaints?.total?m.complaints.recurringCount:null;case 'rating':return m.reviews?.averageStars??null;default:return null;}}
 export function change(current:number|null,previous:number|null,relative=false):number|null{if(current==null||previous==null||(relative&&previous===0))return null;return Math.round((relative?(current-previous)/previous*100:current-previous)*10)/10;}
 export function fmt(v:number|null,unit:string){return v==null?'—':`${v}${unit==='%'?'%':unit?' '+unit:''}`;}
+
+/** Legacy demo thresholds are for local evaluation only; production requires an approved policy. */
+export const localTargets:Partial<Record<KpiId,number>>=import.meta.env.DEV?{sla:90,capa:90,inspection:90,sop:95,external:95,platform:85}:{};
+export function achievement(id:KpiId,value:number|null,previous:number|null=null,year:number|null=null):'ok'|'bad'|'neutral'{if(value==null||!import.meta.env.DEV)return 'neutral';if(id==='repeat'||id==='rating'){const annual=year!=null&&year>0,base=annual?year:previous;if(base==null)return 'neutral';if(base===0)return id==='repeat'?(value===0?'ok':'bad'):'neutral';const delta=(value-base)/base*100,need=annual?(id==='repeat'?20:5):(id==='repeat'?1.84:0.41);return (id==='repeat'?delta<=-need:delta>=need)?'ok':'bad';}const target=localTargets[id];return target==null?'neutral':value>=target?'ok':'bad';}
+export function businessMonth(date=new Date()){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit'}).formatToParts(date);return `${parts.find(p=>p.type==='year')!.value}-${parts.find(p=>p.type==='month')!.value}`;}

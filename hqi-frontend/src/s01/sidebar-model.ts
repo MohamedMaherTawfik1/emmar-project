@@ -2,7 +2,7 @@ import type { ApiClient,Principal } from './api';
 import { visibleTabs, type Tab } from './navigation';
 export type GroupId='main'|'guest'|'inspection'|'actions'|'admin';
 export const groups: {id:GroupId;ar:string;en:string;tabs:Tab[]}[]=[
- {id:'main',ar:'الرئيسية',en:'Overview',tabs:['me','dashboard','reports']},
+ {id:'main',ar:'الرئيسية',en:'Overview',tabs:['home','me','dashboard','reports']},
  {id:'guest',ar:'آراء وشكاوى النزلاء',en:'Guest feedback',tabs:['complaints','reviews']},
  {id:'inspection',ar:'التدقيق والجولات الميدانية',en:'Inspections and walks',tabs:['inspections']},
  {id:'actions',ar:'التشغيل ومتابعة البلاغات',en:'Operations and follow-up',tabs:['capa']},
