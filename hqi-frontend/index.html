@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap">
 <!-- theme and language before the first paint, as in the original -->
-<script>(function(){try{var t=localStorage.getItem('qa-theme');if(t)document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('qa-lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}})();</script>
+<script>(function(){document.documentElement.setAttribute('data-theme','light');try{var t=localStorage.getItem('qa-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('qa-lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}})();</script>
 </head>
 <body>
 <div id="root"></div>

@@ -21,7 +21,8 @@
     "test:s03": "npm run build && node test/s03-acceptance.cjs",
     "test:capa": "npm run build && node test/s03-capa-acceptance.cjs",
     "test:s04": "npm run build && node test/s04-reviews-acceptance.cjs && node test/s04-import-acceptance.cjs",
-    "test:s05": "npm run build && node test/s05-acceptance.cjs"
+    "test:s05": "npm run build && node test/s05-acceptance.cjs",
+    "test:rbac": "npm run build && node test/rbac-acceptance.cjs"
   },
   "keywords": [],
   "author": "",

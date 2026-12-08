@@ -13,6 +13,7 @@ import { AuditService } from '../audit-logs/audit.service';
 const DUMMY_HASH='$argon2id$v=19$m=65536,t=3,p=4$TELQJtdeXB6iN60Dz1CwVw$5uDxOUF3ppQjt7ycSsjcnv9zhO4NpzntcU5rvnmYGOY';
 @Injectable() export class AuthService {
  constructor(@InjectRepository(User) private users:Repository<User>, private db:DataSource, private jwt:JwtService, private audit:AuditService) {}
+ async profile(p:Principal){const rows=p.departmentId?await this.db.query('SELECT name FROM departments WHERE id=?',[p.departmentId]):[];return {...p,departmentName:rows[0]?.name??null};}
  private async tokens(userId:string,sessionId:string) { const accessToken=await this.jwt.signAsync({sub:userId,sid:sessionId,typ:'access'},{secret:process.env.JWT_SECRET,algorithm:'HS256',expiresIn:'15m'}); const refreshToken=await this.jwt.signAsync({sub:userId,sid:sessionId,typ:'refresh',jti:randomUUID()},{secret:process.env.REFRESH_SECRET,algorithm:'HS256',expiresIn:'7d'}); return {accessToken,refreshToken,tokenType:'Bearer',expiresIn:900}; }
  async login(dto:LoginDto) {
   const user=await this.users.createQueryBuilder('u').addSelect('u.passwordHash').where('u.email = :email',{email:dto.email.trim().toLowerCase()}).getOne();

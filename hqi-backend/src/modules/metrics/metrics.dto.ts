@@ -9,3 +9,8 @@ export class MetricsQueryDto {
 export class ReportQueryDto extends MetricsQueryDto {
  @ApiPropertyOptional({enum:['weekly','monthly'],default:'monthly'}) @IsOptional() @IsIn(['weekly','monthly']) kind?:'weekly'|'monthly';
 }
+
+export class KpiQueryDto {
+ @ApiPropertyOptional({description:'Business month YYYY-MM'}) @IsOptional() @Matches(/^[1-9]\d{3}-(0[1-9]|1[0-2])$/) month?:string;
+ @ApiPropertyOptional({description:'Assigned hotel'}) @IsOptional() @IsString() @Length(1,64) hotelId?:string;
+}

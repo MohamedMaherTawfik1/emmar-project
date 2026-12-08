@@ -8,6 +8,7 @@ import { Session } from '../../modules/auth/entities/session.entity';
 import { User } from '../../modules/users/entities/user.entity';
 import { UserHotel } from '../../modules/users/entities/user-hotel.entity';
 import { Principal } from '../interfaces/principal';
+import { MANAGER_ALLOWED_PERMISSIONS } from '../utils/role-policy';
 @Injectable() export class SecurityGuard implements CanActivate {
  constructor(private reflector:Reflector, private jwt:JwtService, @InjectRepository(User) private users:Repository<User>, @InjectRepository(Session) private sessions:Repository<Session>, @InjectRepository(UserHotel) private hotels:Repository<UserHotel>, @InjectRepository(RolePermission) private perms:Repository<RolePermission>) {}
  async canActivate(ctx:ExecutionContext):Promise<boolean> {
@@ -19,7 +20,7 @@ import { Principal } from '../interfaces/principal';
   const user=await this.users.findOneBy({id:payload.sub,active:true}); const session=await this.sessions.findOneBy({id:payload.sid,userId:payload.sub});
   if (!user || !session || session.revokedAt || session.expiresAt <= new Date()) throw new UnauthorizedException();
   const hotelIds=(await this.hotels.findBy({userId:user.id})).map(x=>x.hotelId);
-  const permissions=(await this.perms.findBy({roleId:user.roleId})).map(x=>x.permissionId);
+  const permissions=(await this.perms.findBy({roleId:user.roleId})).map(x=>x.permissionId).filter(id=>user.roleId!=='manager'||MANAGER_ALLOWED_PERMISSIONS.includes(id));
   const principal:Principal={id:user.id,name:user.name,email:user.email,sessionId:session.id,roleId:user.roleId,departmentId:user.departmentId,globalScope:user.globalScope && ['admin','quality'].includes(user.roleId),hotelIds,permissions,mustChange:user.mustChange}; req.user=principal;
   if (user.mustChange && !this.reflector.getAllAndOverride<boolean>('allowChange',[ctx.getHandler(),ctx.getClass()])) throw new ForbiddenException('Password change required');
   const permission=this.reflector.getAllAndOverride<string>('permission',[ctx.getHandler(),ctx.getClass()]);
