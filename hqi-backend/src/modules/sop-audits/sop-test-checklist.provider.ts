@@ -1,0 +1,9 @@
+import {ForbiddenException,Injectable} from '@nestjs/common';
+import {promises as fs} from 'fs';
+import {basename,isAbsolute,relative,resolve} from 'path';
+import {SopChecklist} from './entities/sop-audit.entity';
+export function ensureSopAuditEnabled(){if(!['development','test'].includes(process.env.NODE_ENV||'')||process.env.SOP_AUDIT_TEST_ENABLED!=='true')throw new ForbiddenException('SOP test audits are disabled');}
+/** A local operator-supplied TEST-SOP fixture, never an import endpoint or official checklist. */
+@Injectable() export class SopTestChecklistProvider {
+ async list():Promise<SopChecklist[]>{ensureSopAuditEnabled();const path=process.env.SOP_AUDIT_TEST_FIXTURE_PATH;if(!path)return [];const root=await fs.realpath(resolve(process.cwd(),'src/modules/sop-audits/tests/fixtures')),resolved=await fs.realpath(path),rel=relative(root,resolved);if(!rel||rel.startsWith('..')||isAbsolute(rel)||!/^(test-sop)(?:-[a-z0-9]+)*\.json$/i.test(basename(resolved)))throw new Error('Invalid test fixture location');const stat=await fs.stat(resolved);if(!stat.isFile()||stat.size>262144)throw new Error('Invalid test fixture');const raw:unknown=JSON.parse(await fs.readFile(resolved,'utf8'));if(!Array.isArray(raw)||raw.length>50)throw new Error('Invalid test fixture');const seen=new Set<string>();return raw.map((x:any)=>{if(!x||typeof x.id!=='string'||!/^TEST-SOP-[A-Z0-9-]{1,71}$/.test(x.id)||seen.has(x.id)||typeof x.title!=='string'||!x.title.trim()||x.title.length>200||!Array.isArray(x.items)||x.items.length<1||x.items.length>200)throw new Error('Invalid test fixture');seen.add(x.id);const itemIds=new Set<string>();const items=x.items.map((i:any)=>{if(!i||typeof i.id!=='string'||!/^TEST-ITEM-[A-Z0-9-]{1,70}$/.test(i.id)||itemIds.has(i.id)||typeof i.text!=='string'||!i.text.trim()||i.text.length>500)throw new Error('Invalid test fixture');itemIds.add(i.id);return {id:i.id,text:i.text.trim()};});return {id:x.id,title:x.title.trim(),items};});}
+}

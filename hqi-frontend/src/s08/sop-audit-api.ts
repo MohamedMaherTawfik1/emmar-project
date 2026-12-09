@@ -1,0 +1,15 @@
+import type {ApiClient,Principal} from '../s01/api';
+export type SopResult='compliant'|'non_compliant'|'not_applicable';
+export type SopChecklist={id:string;title:string;items:{id:string;text:string}[]};
+export type SopAnswer={auditId:string;itemId:string;result:SopResult;note:string|null;evidenceIds:string[];updatedAt:string};
+export type SopSummary={compliant:number;nonCompliant:number;notApplicable:number;evaluated:number;percent:number|null};
+export type SopAudit={id:string;hotelId:string;departmentId:string;ownerId:string;checklistId:string;checklistSnapshot:SopChecklist;status:'in_progress'|'completed';version:number;createdAt:string;completedAt:string|null;answers?:SopAnswer[];summary?:SopSummary};
+export type SopFilters={hotelId:string;departmentId:string};
+type Client=Pick<ApiClient,'json'|'uploadSopEvidence'|'downloadSopEvidence'>;
+export function sopApi(api:Client){return {checklists:()=>api.json<SopChecklist[]>('/sop-audits/checklists'),list:(f:SopFilters)=>{const q=new URLSearchParams();if(f.hotelId)q.set('hotelId',f.hotelId);if(f.departmentId)q.set('departmentId',f.departmentId);return api.json<SopAudit[]>('/sop-audits'+(q.size?'?'+q:''));},get:(id:string)=>api.json<SopAudit>('/sop-audits/'+encodeURIComponent(id)),start:(data:{hotelId:string;departmentId:string;checklistId:string})=>api.json<SopAudit>('/sop-audits','POST',data),answer:(id:string,itemId:string,body:{version:number;result:SopResult;note:string|null;evidenceIds:string[]})=>api.json<{version:number}>('/sop-audits/'+encodeURIComponent(id)+'/items/'+encodeURIComponent(itemId),'PUT',body),complete:(id:string,version:number)=>api.json<{version:number}>('/sop-audits/'+encodeURIComponent(id)+'/complete','POST',{version}),upload:(id:string,file:File)=>api.uploadSopEvidence(id,file),download:(id:string,fileId:string)=>api.downloadSopEvidence(id,fileId)};}
+export function eligibleSopUser(me:Principal){return !me.mustChange&&['admin','trainer','quality'].includes(me.roleId)&&me.permissions.includes('sop.audit.read');}
+/** The server probe must succeed; the UI is never activated in a production Vite build. */
+export async function probeSopAudit(api:Pick<ApiClient,'json'>,me:Principal,development=import.meta.env.DEV){if(!development||!eligibleSopUser(me))return false;await api.json<SopChecklist[]>('/sop-audits/checklists');return true;}
+export function canWriteSop(me:Principal,a:SopAudit){return eligibleSopUser(me)&&me.permissions.includes('sop.audit.write')&&a.status==='in_progress'&&a.ownerId===me.id&&(me.globalScope||me.hotelIds.includes(a.hotelId)&&!!me.departmentId&&me.departmentId===a.departmentId);}
+export function visibleSopAudits(rows:SopAudit[],me:Principal){if(!eligibleSopUser(me))return [];return rows.filter(a=>(me.globalScope||me.hotelIds.includes(a.hotelId))&&(me.globalScope||!!me.departmentId&&me.departmentId===a.departmentId));}
+export const sopResultLabels:Record<SopResult,[string,string]>={compliant:['مطابق','Compliant'],non_compliant:['غير مطابق','Non-compliant'],not_applicable:['لا ينطبق','N/A']};

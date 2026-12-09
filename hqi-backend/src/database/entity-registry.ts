@@ -13,4 +13,9 @@ import { Review } from '../modules/reviews/entities/review.entity';
 import { ReviewEvent } from '../modules/reviews/entities/review-event.entity';
 
 import { TrainingPlan } from '../modules/training-plan/entities/training-plan.entity';
-export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog, Review, ReviewEvent, TrainingPlan];
+import {TrainingReport} from '../modules/training-reports/entities/training-report.entity';
+import {TrainingReportEvidence} from '../modules/training-reports/entities/training-report-evidence.entity';
+import {SopAudit} from '../modules/sop-audits/entities/sop-audit.entity';
+import {SopAuditAnswer} from '../modules/sop-audits/entities/sop-audit-answer.entity';
+import {SopAuditEvidence} from '../modules/sop-audits/entities/sop-audit-evidence.entity';
+export const entities = [Hotel, Department, Role, Permission, RolePermission, User, UserHotel, Session, FileRecord, AuditLog, Review, ReviewEvent, TrainingPlan, TrainingReport, TrainingReportEvidence, SopAudit, SopAuditAnswer, SopAuditEvidence];

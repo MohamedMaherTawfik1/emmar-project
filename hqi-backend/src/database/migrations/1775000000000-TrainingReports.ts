@@ -1,0 +1,10 @@
+import {MigrationInterface,QueryRunner} from 'typeorm';
+export class TrainingReports1775000000000 implements MigrationInterface {
+ async up(q:QueryRunner){
+  await q.query(`CREATE TABLE training_reports (id VARCHAR(64) PRIMARY KEY, plan_id VARCHAR(64) NOT NULL, hotel_id VARCHAR(64) NOT NULL, department_id VARCHAR(64) NOT NULL, execution_date DATE NOT NULL, topic VARCHAR(200) NOT NULL, trainer VARCHAR(160) NOT NULL, target_job VARCHAR(160) NOT NULL, created_by VARCHAR(64) NOT NULL, created_at DATETIME(3) NOT NULL, UNIQUE KEY uq_training_report_plan (plan_id), INDEX idx_training_report_scope (hotel_id,department_id,execution_date), CONSTRAINT fk_tr_plan FOREIGN KEY (plan_id) REFERENCES training_plans(id), CONSTRAINT fk_tr_hotel FOREIGN KEY (hotel_id) REFERENCES hotels(id), CONSTRAINT fk_tr_department FOREIGN KEY (department_id) REFERENCES departments(id), CONSTRAINT fk_tr_creator FOREIGN KEY (created_by) REFERENCES users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  await q.query(`CREATE TABLE training_report_evidence (report_id VARCHAR(64) NOT NULL, file_id VARCHAR(64) NOT NULL, added_by VARCHAR(64) NOT NULL, created_at DATETIME(3) NOT NULL, PRIMARY KEY (report_id,file_id), CONSTRAINT fk_tre_report FOREIGN KEY (report_id) REFERENCES training_reports(id), CONSTRAINT fk_tre_file FOREIGN KEY (file_id) REFERENCES files(id), CONSTRAINT fk_tre_actor FOREIGN KEY (added_by) REFERENCES users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
+  await q.query(`INSERT IGNORE INTO permissions (id) VALUES ('training.report.read'),('training.report.submit')`);
+  await q.query(`INSERT IGNORE INTO role_permissions (role_id,permission_id) SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE (r.id IN ('admin','trainer','quality') AND p.id='training.report.read') OR (r.id IN ('hklead','maintlead') AND p.id IN ('training.report.read','training.report.submit'))`);
+ }
+ async down(_q:QueryRunner){throw new Error('Manual rollback required to preserve training reports and independently assigned permissions');}
+}
